@@ -293,7 +293,7 @@ export default function DownloadDropdown({
         <div className={`group relative z-50 flex w-full ${delay ? 'animate-enter' : ''}`} style={delay ? { animationDelay: `${delay}s` } : undefined}>
             <a
                 href={featured?.url ?? latestReleaseUrl}
-                target="_blank"
+                target={featured ? undefined : '_blank'}
                 rel="noreferrer"
                 className={`${buttonColor()} ${className ?? ''} disabled:opacity-50 disabled:cursor-not-allowed border relative rounded-lg shadow-[0px_6px_15px_0px_rgba(0,0,0,0.15)] light:shadow-[0px_6px_15px_0px_rgba(0,0,0,0.10)] select-none`}
                 style={{ paddingRight: addedWidth, paddingLeft: addedWidth }}
@@ -308,7 +308,7 @@ export default function DownloadDropdown({
                 <div className="absolute top-full left-0 w-full pt-2 group-hover:block hidden">
                     <div className="flex flex-col bg-primary light:bg-primary-light rounded-xl border border-white/10 light:border-white/15 overflow-hidden">
                         {downloads.map((download, index) => (
-                            <a key={index} href={download.url} target={download.url.startsWith('/') ? undefined : '_blank'} rel="noreferrer" className="text-center py-1.5 px-2 hover:brightness-110 bg-primary/50 light:bg-primary-light/50 duration-300">
+                            <a key={index} href={download.url} target={download.format || download.url.startsWith('/') ? undefined : '_blank'} rel="noreferrer" className="text-center py-1.5 px-2 hover:brightness-110 bg-primary/50 light:bg-primary-light/50 duration-300">
                                 {download.title}
                             </a>
                         ))}
