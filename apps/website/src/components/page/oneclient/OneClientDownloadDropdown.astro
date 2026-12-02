@@ -197,16 +197,12 @@ const macArm = versions.find(entry => entry.os === 'macOS' && entry.architecture
 const macX64 = versions.find(entry => entry.os === 'macOS' && entry.architecture === 'x64');
 const pickMacArch = platform?.os === 'macOS' && !platform.architecture && macArm && macX64;
 
-const defaultDownloadHref = platform?.os === 'Linux'
-	? LINUX_GUIDE_PAGE
-	: pickMacArch
-		? undefined
-		: version?.url ?? RELEASES_PAGE;
+const defaultDownloadHref = platform?.os === 'Linux' ? LINUX_GUIDE_PAGE : pickMacArch ? RELEASES_PAGE : version?.url ?? RELEASES_PAGE;
 const defaultDownloadText
 	= platform?.os === 'Linux'
 		? 'Install on Linux'
 		: pickMacArch
-			? 'Choose your Mac type'
+			? 'Download for macOS'
 			: version
 				? version.buttonName ?? version.name
 					? `Download ${version.buttonName ?? version.name}`
@@ -226,11 +222,7 @@ const dropdownVersions: DropdownVersion[] = [
 ---
 
 <Dropdown
-	data-mac-arm-text={pickMacArch ? `Download ${macArm.buttonName}` : undefined}
-	data-mac-arm-url={pickMacArch ? macArm.url : undefined}
-	data-mac-download={pickMacArch ? '' : undefined}
-	data-mac-x64-text={pickMacArch ? `Download ${macX64.buttonName}` : undefined}
-	data-mac-x64-url={pickMacArch ? macX64.url : undefined}
+	data-mac-pick={pickMacArch ? '' : undefined}
 	href={defaultDownloadHref}
 	iconLeft="download"
 	text={defaultDownloadText}
@@ -242,6 +234,7 @@ const dropdownVersions: DropdownVersion[] = [
 			dropdownVersions.map(version => (
 				<a
 					class="max-w-[260px] w-full flex items-center gap-2 border-1 border-gray-700 rounded-lg p-2 hover:bg-blue-600/5"
+					data-mac-arch={version.os === 'macOS' ? version.architecture : undefined}
 					href={version.url}
 				>
 					<Icon
@@ -262,22 +255,12 @@ const dropdownVersions: DropdownVersion[] = [
 <script>
 import { detectMacArchitecture } from '@utils/mac-arch';
 
-const buttons = document.querySelectorAll<HTMLButtonElement>('button[data-mac-download]');
-if (buttons.length > 0)
+if (document.querySelector('[data-mac-pick]'))
 	detectMacArchitecture().then((arch) => {
-		if (!arch)
+		const href = arch && document.querySelector<HTMLAnchorElement>(`a[data-mac-arch="${arch}"]`)?.href;
+		if (!href)
 			return;
-
-		const key = arch === 'ARM' ? 'macArm' : 'macX64';
-		for (const button of buttons) {
-			const link = document.createElement('a');
-			link.className = button.className;
-			link.href = button.dataset[`${key}Url`]!;
-			link.append(...button.childNodes);
-			const label = [...link.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
-			if (label)
-				label.textContent = button.dataset[`${key}Text`]!;
-			button.replaceWith(link);
-		}
+		for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-mac-pick]'))
+			link.href = href;
 	});
 </script>
