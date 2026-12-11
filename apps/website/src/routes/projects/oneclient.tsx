@@ -338,7 +338,16 @@ function Oneclient() {
                             <p className="text-sm font-light text-white/60 light:text-black/60 text-center animate-enter" style={{ animationDelay: '0.6s' }}>
                                 Benchmark above featured in{' '}
                                 <a
-                                    href={'https://www.youtube.com/shorts/KH1fZU2oJx4'}
+                                    href={'https://www.youtube.com/watch?v=19paxOVRxZk'}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="text-white/90 light:text-black/90 underline decoration-white/30 light:decoration-black/30 hover:decoration-white light:hover:decoration-black underline-offset-4 duration-300"
+                                >
+                                    this video
+                                </a>
+                                {' '}and{' '}
+                                <a
+                                    href={'https://www.youtube.com/watch?v=4lNnAPh1c6s'}
                                     target="_blank"
                                     rel="noreferrer"
                                     className="text-white/90 light:text-black/90 underline decoration-white/30 light:decoration-black/30 hover:decoration-white light:hover:decoration-black underline-offset-4 duration-300"
