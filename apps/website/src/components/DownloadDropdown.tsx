@@ -172,6 +172,7 @@ function listDownloads(assets: RawRelease['assets']): Download[] {
 
     for (const asset of assets) {
         const name = asset.name.toLowerCase();
+        if (name.startsWith('oneclient-cli')) continue;
         const format = formatOrder.find((f) => name.endsWith(`.${f}`));
         if (!format) continue;
 
@@ -179,7 +180,8 @@ function listDownloads(assets: RawRelease['assets']): Download[] {
         const arch = archs.find(([, pattern]) => pattern.test(name))?.[0] ?? 'universal';
         const key = `${os}:${arch}:${format}`;
 
-        if (found.has(key) && signed.has(asset.name)) continue;
+        const existing = found.get(key);
+        if (existing && signed.has(existing.fileName)) continue;
 
         found.set(key, {
             os,
