@@ -1,22 +1,15 @@
 ---
-import type { CollectionEntry } from 'astro:content';
-import { getCollection, render } from 'astro:content';
+import { getPosts } from '@utils/blog';
 import BlogPost from '../../layouts/BlogPost.astro';
 
-export async function getStaticPaths() {
-	const posts = await getCollection('blog');
-	return posts.map(post => ({
-		params: { slug: post.id },
-		props: post,
-	}));
-}
+export const prerender = false;
 
-type Props = CollectionEntry<'blog'>;
-
-const post = Astro.props;
-const { Content } = await render(post);
+const post = (await getPosts()).find(p => p.id === Astro.params.slug);
+if (!post)
+	return new Response(null, { status: 404 });
 ---
 
 <BlogPost {...post.data}>
-	<Content />
+	{/* eslint-disable-next-line astro/no-set-html-directive -- posts come from this repository */}
+	<Fragment set:html={post.html} />
 </BlogPost>

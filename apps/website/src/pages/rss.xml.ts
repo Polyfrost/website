@@ -1,10 +1,8 @@
 import type { APIRoute } from 'astro';
 import rss from '@astrojs/rss';
-import { getCollection } from 'astro:content';
+import { getPosts } from '@utils/blog';
 
-function sortPosts(a: { data: { publishDate: Date } }, b: { data: { publishDate: Date } }) {
-	return Number(b.data.publishDate) - Number(a.data.publishDate);
-}
+export const prerender = false;
 
 function formatDate(date: Date) {
 	date.setUTCHours(0);
@@ -12,8 +10,7 @@ function formatDate(date: Date) {
 }
 
 export const GET: APIRoute = async (context) => {
-	const unsortedPosts = [...(await getCollection('blog'))];
-	const posts = unsortedPosts.sort((a, b) => sortPosts(a, b));
+	const posts = await getPosts();
 
 	return rss({
 		title: 'Polyfrost Blog',
@@ -23,8 +20,8 @@ export const GET: APIRoute = async (context) => {
 			...post.data,
 			title: post.data.title,
 			description: post.data.description,
-			pubDate: formatDate(post.data.publishDate),
-			link: `/blog/${post.slug}/`,
+			pubDate: formatDate(new Date(post.data.publishDate)),
+			link: `/blog/${post.id}/`,
 		})),
 	});
 };
