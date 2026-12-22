@@ -8,10 +8,10 @@ it('renders posts newest first and skips invalid ones', async () => {
 	const posts = await renderPosts({
 		'old.md': post('Old', 'Jul 04 2025'),
 		'broken.md': '---\ntitle: "No date"\n---\n',
-		'new.md': post('New', 'Dec 23 2026'),
+		'100% New.md': post('New', 'Dec 23 2026'),
 	});
 
-	expect(posts.map(p => p.id)).toEqual(['new', 'old']);
+	expect(posts.map(p => p.id)).toEqual(['100-new', 'old']);
 	expect(posts[0]!.html).toContain('<strong>New</strong>');
 	expect(error).toHaveBeenCalledOnce();
 });

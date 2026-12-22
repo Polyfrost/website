@@ -28,6 +28,10 @@ export interface BlogPost {
 
 const processor = createMarkdownProcessor({ gfm: true, smartypants: true });
 
+function slugify(name: string): string {
+	return name.replace(/\.md$/, '').toLowerCase().replace(/\W+/g, '-').replace(/^-|-$/g, '');
+}
+
 /** Renders posts newest first. An invalid post is logged and left out, so it can't take down the others. */
 export async function renderPosts(files: Record<string, string>): Promise<BlogPost[]> {
 	const posts = await Promise.all(Object.entries(files).map(async ([name, source]) => {
@@ -35,7 +39,7 @@ export async function renderPosts(files: Record<string, string>): Promise<BlogPo
 			const { frontmatter, content } = parseFrontmatter(source);
 			const data = schema.parse(frontmatter);
 			const { code } = await (await processor).render(content);
-			return { id: name.replace(/\.md$/, ''), data, html: code };
+			return { id: slugify(name), data, html: code };
 		}
 		catch (err) {
 			console.error(`[blog] Skipping ${name}:`, err);

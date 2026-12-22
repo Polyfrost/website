@@ -8,7 +8,7 @@
 ## Blog posts
 The live site reads posts from the `release` branch, so a new post needs no deploy.
 
-1. Add `apps/website/src/content/blog/my-post.md`. The filename becomes the URL (`/blog/my-post`). MDX is not supported.
+1. Add `apps/website/src/content/blog/my-post.md`. The filename becomes the URL (`/blog/my-post`), in lowercase with dashes for spaces and symbols. MDX is not supported.
 2. Put images in `apps/website/public/media/blog/my-post/` and link them as `/media/blog/my-post/image.webp`.
 3. Preview with `pnpm website dev`.
 4. Merge into `release`. The post appears within about 10 minutes.
