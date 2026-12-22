@@ -28,18 +28,18 @@ export interface BlogPost {
 
 const processor = createMarkdownProcessor({ gfm: true, smartypants: true });
 
-function slugify(name: string): string {
-	return name.replace(/\.md$/, '').toLowerCase().replace(/\W+/g, '-').replace(/^-|-$/g, '');
-}
-
 /** Renders posts newest first. An invalid post is logged and left out, so it can't take down the others. */
 export async function renderPosts(files: Record<string, string>): Promise<BlogPost[]> {
 	const posts = await Promise.all(Object.entries(files).map(async ([name, source]) => {
 		try {
+			const id = /^([a-z0-9-]+)\.md$/.exec(name)?.[1];
+			if (!id)
+				throw new Error('File names can only use lowercase letters, numbers and dashes');
+
 			const { frontmatter, content } = parseFrontmatter(source);
 			const data = schema.parse(frontmatter);
 			const { code } = await (await processor).render(content);
-			return { id: slugify(name), data, html: code };
+			return { id, data, html: code };
 		}
 		catch (err) {
 			console.error(`[blog] Skipping ${name}:`, err);
@@ -53,7 +53,8 @@ export async function renderPosts(files: Record<string, string>): Promise<BlogPo
 }
 
 function localFiles(): Record<string, string> {
-	const files = import.meta.glob<string>('../content/blog/*.md', { query: '?raw', import: 'default', eager: true });
+	// Vite can't import names with characters like `#`, so match only the names `renderPosts` accepts.
+	const files = import.meta.glob<string>('../content/blog/+([a-z0-9-]).md', { query: '?raw', import: 'default', eager: true });
 	return Object.fromEntries(Object.entries(files).map(([path, source]) => [path.split('/').pop()!, source]));
 }
 
