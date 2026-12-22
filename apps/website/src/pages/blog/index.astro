@@ -1,10 +1,12 @@
 ---
 import Section from '@components/base/Section.astro';
-import { getCollection } from 'astro:content';
+import { getPosts } from '@utils/blog';
 import FormattedDate from '../../components/base/FormattedDate.astro';
 import Layout from '../../layouts/Layout.astro';
 
-const posts = await getCollection('blog');
+export const prerender = false;
+
+const posts = await getPosts();
 ---
 
 <Layout description="Recieve Polyfrost updates here" title="Polyfrost Blog">
@@ -17,21 +19,18 @@ const posts = await getCollection('blog');
 			}
 			{
 				posts
-					.toSorted(
-						(p1, p2) =>
-							p2.data.publishDate.valueOf()
-							- p1.data.publishDate.valueOf(),
-					)
 					.map(post => (
 						<a href={`/blog/${post.id}/`}>
 							<div class="flex flex-col gap-2 md:flex-row">
-								<img
-									alt="Cover Image"
-									class="aspect-video w-full rounded-xl bg-gray-400/40 object-cover ring-1 ring-gray-400/50 md:w-100"
-									height={225}
-									src={post.data.coverImage}
-									width={400}
-								/>
+								{post.data.coverImage && (
+									<img
+										alt="Cover Image"
+										class="aspect-video w-full rounded-xl bg-gray-400/40 object-cover ring-1 ring-gray-400/50 md:w-100"
+										height={225}
+										src={post.data.coverImage}
+										width={400}
+									/>
+								)}
 								<div class="p-1">
 									<p class="date text-nowrap text-xs font-light">
 										<FormattedDate

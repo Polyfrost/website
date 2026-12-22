@@ -35,6 +35,7 @@ export default defineConfig({
 				'@octokit/core',
 				'@octokit/plugin-throttling',
 				'@astrojs/markdown-remark',
+				'@astrojs/rss',
 				'rehype-sanitize'
 			]
 		},

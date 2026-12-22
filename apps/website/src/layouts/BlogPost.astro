@@ -1,9 +1,9 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import type { BlogPostData } from '@utils/blog';
 import FormattedDate from '@components/base/FormattedDate.astro';
 import Layout from './Layout.astro';
 
-type Props = CollectionEntry<'blog'>['data'];
+type Props = BlogPostData;
 
 const { title, description, publishDate, updatedDate, coverImage } = Astro.props;
 ---
