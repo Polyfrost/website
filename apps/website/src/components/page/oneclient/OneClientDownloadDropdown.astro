@@ -193,15 +193,21 @@ const version
 		|| versions.find(entry => entry.os === platform?.os && entry.architecture === 'Universal')
 		|| versions.find(entry => entry.os === platform?.os);
 
-const defaultDownloadHref = platform?.os === 'Linux' ? LINUX_GUIDE_PAGE : version?.url ?? RELEASES_PAGE;
+const macArm = versions.find(entry => entry.os === 'macOS' && entry.architecture === 'ARM');
+const macX64 = versions.find(entry => entry.os === 'macOS' && entry.architecture === 'x64');
+const pickMacArch = platform?.os === 'macOS' && !platform.architecture && macArm && macX64;
+
+const defaultDownloadHref = platform?.os === 'Linux' ? LINUX_GUIDE_PAGE : pickMacArch ? RELEASES_PAGE : version?.url ?? RELEASES_PAGE;
 const defaultDownloadText
 	= platform?.os === 'Linux'
 		? 'Install on Linux'
-		: version
-			? version.buttonName ?? version.name
-				? `Download ${version.buttonName ?? version.name}`
-				: `Download for ${version.os} ${version.architecture}`
-			: 'Download';
+		: pickMacArch
+			? 'Download for macOS'
+			: version
+				? version.buttonName ?? version.name
+					? `Download ${version.buttonName ?? version.name}`
+					: `Download for ${version.os} ${version.architecture}`
+				: 'Download';
 
 const dropdownVersions: DropdownVersion[] = [
 	...versions.filter(entry => entry.os !== 'Linux'),
@@ -216,6 +222,7 @@ const dropdownVersions: DropdownVersion[] = [
 ---
 
 <Dropdown
+	data-mac-pick={pickMacArch ? '' : undefined}
 	href={defaultDownloadHref}
 	iconLeft="download"
 	text={defaultDownloadText}
@@ -227,6 +234,7 @@ const dropdownVersions: DropdownVersion[] = [
 			dropdownVersions.map(version => (
 				<a
 					class="max-w-[260px] w-full flex items-center gap-2 border-1 border-gray-700 rounded-lg p-2 hover:bg-blue-600/5"
+					data-mac-arch={version.os === 'macOS' ? version.architecture : undefined}
 					href={version.url}
 				>
 					<Icon
@@ -243,3 +251,16 @@ const dropdownVersions: DropdownVersion[] = [
 		}
 	</div>
 </Dropdown>
+
+<script>
+import { detectMacArchitecture } from '@utils/mac-arch';
+
+if (document.querySelector('[data-mac-pick]'))
+	detectMacArchitecture().then((arch) => {
+		const href = arch && document.querySelector<HTMLAnchorElement>(`a[data-mac-arch="${arch}"]`)?.href;
+		if (!href)
+			return;
+		for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-mac-pick]'))
+			link.href = href;
+	});
+</script>
